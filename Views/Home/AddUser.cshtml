@@ -1,0 +1,150 @@
+﻿@model List<Neo_Sites.Models.Users>
+@{
+    ViewData["Title"] = "Foydalanuvchilar";
+    Layout = "_Layout";
+}
+
+<div style="max-width:1100px; margin:40px auto; background:linear-gradient(145deg,#ffffff,#f3f6fc); border-radius:16px; padding:30px; box-shadow:0 8px 24px rgba(0,0,0,0.08);">
+    <h2 style="text-align:center; color:#003366; font-size:28px; margin-bottom:25px; font-weight:700;">
+        👥 Foydalanuvchilar ro‘yxati
+    </h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div style="background:#e8f5e9; color:#2e7d32; padding:10px; border-radius:8px; text-align:center; margin-bottom:10px;">
+            @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div style="background:#ffebee; color:#c62828; padding:10px; border-radius:8px; text-align:center; margin-bottom:10px;">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <p style="text-align:center; color:#777; font-size:16px;">Foydalanuvchilar topilmadi</p>
+    }
+    else
+    {
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:20px;">
+            @foreach (var u in Model)
+            {
+                <div class="user-card" style="background:white; border-radius:14px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.08); transition:all 0.3s;">
+                    <div class="view-mode">
+                        <h4 style="color:#004080; font-weight:700; margin-bottom:10px;">👤 @u.FullName</h4>
+                        <p style="margin:5px 0;"><strong>📞 Telefon:</strong> @u.Phone</p>
+                        <p style="margin:5px 0;"><strong>🆔 Login:</strong> @u.UserId</p>
+                        <p style="margin:5px 0;"><strong>🔑 Parol:</strong> @u.Parol</p>
+                        <p style="margin:5px 0;"><strong>🎭 Rol:</strong> @u.Role</p>
+
+                        <div style="display:flex; justify-content:center; gap:10px; margin-top:15px;">
+                            <button type="button" class="editBtn"
+                                    style="background:#1976d2; color:#fff; padding:6px 12px; border-radius:8px; font-size:14px; font-weight:600;">
+                                ✏️
+                            </button>
+                            <a href="@Url.Action("DeleteUser", "Home", new { id = u.Id })"
+                               onclick="return confirm('Haqiqatan ham o‘chirmoqchimisiz?')"
+                               style="background:#d32f2f; color:#fff; padding:6px 12px; border-radius:8px; text-decoration:none; font-size:14px; font-weight:600;">
+                                🗑️
+                            </a>
+                        </div>
+
+                    </div>
+
+                    <div class="edit-mode" style="display:none; margin-top:15px;">
+                        <form asp-action="EditUser" asp-controller="Home" method="post" style="display:flex; flex-direction:column; gap:10px;">
+                            <input type="hidden" name="Id" value="@u.Id" />
+                            <input name="FullName" value="@u.FullName" style="padding:8px; border:1px solid #ccc; border-radius:6px;">
+                            <input name="Phone" value="@u.Phone" style="padding:8px; border:1px solid #ccc; border-radius:6px;">
+                            <input name="UserId" value="@u.UserId" style="padding:8px; border:1px solid #ccc; border-radius:6px;">
+                            <input name="Parol" value="@u.Parol" style="padding:8px; border:1px solid #ccc; border-radius:6px;">
+                            <select name="Role" style="padding:8px; border:1px solid #ccc; border-radius:6px;">
+                                @if (string.Equals(u.Role, "User", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <option value="User" selected>User</option>
+                                    <option value="Admin">Admin</option>
+                                }
+                                else
+                                {
+                                    <option value="User">User</option>
+                                    <option value="Admin" selected>Admin</option>
+                                }
+                            </select>
+
+                            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                                <button type="submit" style="background:#004080; color:#fff; padding:6px 12px; border-radius:6px; font-weight:600;">💾 Saqlash</button>
+                                <button type="button" class="cancelBtn" style="background:#777; color:#fff; padding:6px 12px; border-radius:6px; font-weight:600;">❌ Bekor qilish</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Sahifa oxirida Yangi foydalanuvchi qo‘shish tugmasi -->
+    <div style="text-align:center; margin-top:30px;">
+        <button id="addUserBtn" style="background:#1976d2; color:#fff; padding:10px 20px; border-radius:8px; font-weight:700; font-size:16px;">
+            ➕ Yangi foydalanuvchi qo‘shish
+        </button>
+    </div>
+
+    <!-- Yangi foydalanuvchi formasi (dastlab yashirin) -->
+    <div id="addUserForm" style="display:none; max-width:600px; margin:20px auto; background:white; border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+        <form asp-action="AddUser" asp-controller="Home" method="post" style="display:flex; flex-direction:column; gap:10px;">
+            <input name="FullName" placeholder="Ism Familiya" style="padding:8px; border:1px solid #ccc; border-radius:6px;">
+            <input name="Phone" placeholder="Telefon" style="padding:8px; border:1px solid #ccc; border-radius:6px;">
+            <input name="UserId" placeholder="Login" style="padding:8px; border:1px solid #ccc; border-radius:6px;">
+            <input name="Parol" placeholder="Parol" style="padding:8px; border:1px solid #ccc; border-radius:6px;">
+            <select name="Role" style="padding:8px; border:1px solid #ccc; border-radius:6px;">
+                <option value="User" selected>User</option>
+                <option value="Admin">Admin</option>
+            </select>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+                <button type="submit" style="background:#004080; color:#fff; padding:6px 12px; border-radius:6px; font-weight:600;">💾 Saqlash</button>
+                <button type="button" id="cancelAddBtn" style="background:#777; color:#fff; padding:6px 12px; border-radius:6px; font-weight:600;">❌ Bekor qilish</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .user-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    }
+</style>
+
+<script>
+    // Edit/revert foydalanuvchi
+    document.querySelectorAll(".editBtn").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const card = btn.closest(".user-card");
+            card.querySelector(".view-mode").style.display = "none";
+            card.querySelector(".edit-mode").style.display = "block";
+        });
+    });
+
+    document.querySelectorAll(".cancelBtn").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const card = btn.closest(".user-card");
+            card.querySelector(".edit-mode").style.display = "none";
+            card.querySelector(".view-mode").style.display = "block";
+        });
+    });
+
+    // Yangi foydalanuvchi formasi
+    document.getElementById("addUserBtn").addEventListener("click", function () {
+        document.getElementById("addUserForm").style.display = "block";
+        this.style.display = "none";
+        window.scrollTo({ top: document.getElementById("addUserForm").offsetTop, behavior: 'smooth' });
+    });
+
+    document.getElementById("cancelAddBtn").addEventListener("click", function () {
+        document.getElementById("addUserForm").style.display = "none";
+        document.getElementById("addUserBtn").style.display = "inline-block";
+    });
+</script>

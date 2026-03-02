@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Neo_Sites</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Neo_Sites.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        /* Header umumiy dizayn (gradient fon) */
+        .navbar-custom {
+            background: linear-gradient(90deg, #004080, #0066cc, #0099cc);
+            padding: 6px 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Menyu elementlari */
+        .navbar-custom .nav-link {
+            color: #fff !important;
+            font-weight: 500;
+            margin: 3px 5px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.08);
+            transition: all 0.3s ease;
+            font-size: 14px; /* sal kichikroq */
+            min-width: 110px;
+            text-align: center;
+        }
+
+        .navbar-custom .nav-link:hover {
+            background-color: rgba(255,255,255,0.3);
+            border-color: #fff;
+        }
+
+        /* Logout qizil bo‘lib ajralib turishi uchun */
+        .navbar-custom .logout-link {
+            background: #e60000 !important;
+            border: none !important;
+            font-weight: bold;
+            min-width: 110px;
+        }
+
+        /* Brend logotip */
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 18px;
+            color: #fff !important;
+        }
+
+        /* Hamburger oq rangda */
+        .navbar-toggler {
+            border: none;
+        }
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba%28255,255,255,1%29' stroke-width='2' stroke-linecap='round' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+        }
+
+        /* Mobil uchun moslashuv */
+        @@media (max-width: 991px) {
+            .navbar-custom .nav-link {
+                display: block;
+                width: 100%;
+                margin: 6px 0;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ✅ Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a href="/Home/Index" style="text-decoration:none;"><span style="font-size:25px;font-weight:650;color:white;"><span style="color:red;">NEO</span> OPTIKA</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    @if (Context.Session.GetString("Role") == "Admin")
+                    {
+                        <li class="nav-item"><a class="nav-link" href="/Home/Admin">Profil</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Home/AdminFeedBack">Takliflar</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Home/AddUser">Foydalanuvchilar</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Home/TelegramChatId">Telegram Chat Id</a></li>
+                        <li class="nav-item"><a class="nav-link logout-link" href="/Home/Login" onclick="return confirm('Rostdan ham chiqmoqchimisiz?')">Chiqish</a></li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" href="/Home/Index">Bosh sahifa</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Linza/Profil">Profil</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Linza/Archive">Arxiv</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Home/FeedBack">Takliflar</a></li>
+                        <li class="nav-item"><a class="nav-link logout-link" href="/Home/Login" onclick="return confirm('Rostdan ham chiqmoqchimisiz?')">Chiqish</a></li>
+                    }
+                    
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ✅ Main content -->
+    <div class="container mt-4">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
